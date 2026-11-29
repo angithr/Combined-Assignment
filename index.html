@@ -13,7 +13,6 @@
 
     section { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; margin-bottom: 18px; }
 
-    /* input boxes */
     .inputs { display: flex; gap: 15px; align-items: end; flex-wrap: wrap; }
     .inputs div { flex: 1; min-width: 130px; }
     label { display: block; font-size: 14px; margin-bottom: 6px; }
@@ -23,7 +22,6 @@
     button { background: #587b78; color: white; border: none; cursor: pointer; }
     button:hover { background: #456662; }
 
-    /* output and gate boxes */
     .outputs, .gates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
     .result, .gate { text-align: center; padding: 16px; border-radius: 6px; background: #edf3f1; }
     .result small, .gate small { display: block; color: #666; }
@@ -32,7 +30,6 @@
     .note { font-size: 13px; color: #666; }
     #message { text-align: center; color: #555; margin: 15px 0 5px; }
 
-    /* truth table */
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
     th, td { padding: 10px; text-align: center; border-bottom: 1px solid #ddd; }
     th { background: #e9efed; }
@@ -62,7 +59,7 @@
           <label for="b">Input B</label>
           <select id="b"><option value="0">0</option><option value="1">1</option></select>
         </div>
-        <button onclick="reset()">Reset</button>
+        <button id="resetBtn">Reset</button>
       </div>
 
       <div class="outputs">
@@ -89,20 +86,24 @@
           <tr><th>A</th><th>B</th><th>SUM</th><th>CARRY</th></tr>
         </thead>
         <tbody>
-          <tr id="r00"><td>0</td><td>0</td><td>0</td><td>0</td></tr>
-          <tr id="r01"><td>0</td><td>1</td><td>1</td><td>0</td></tr>
-          <tr id="r10"><td>1</td><td>0</td><td>1</td><td>0</td></tr>
-          <tr id="r11"><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+          <tr><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>1</td></tr>
         </tbody>
       </table>
     </section>
   </main>
 
   <script>
-    const a = document.getElementById('a');
-    const b = document.getElementById('b');
+    const selectA = document.getElementById('a');
+    const selectB = document.getElementById('b');
+    const rows = document.querySelectorAll('tbody tr');
 
-    // all possible outputs of a half adder
+    // inputValues[0] is A, inputValues[1] is B
+    const inputValues = [0, 0];
+
+    // row position = A * 2 + B
     const truthTable = [
       { A: 0, B: 0, Sum: 0, Carry: 0 },
       { A: 0, B: 1, Sum: 1, Carry: 0 },
@@ -111,33 +112,33 @@
     ];
 
     function calculate() {
-      const x = Number(a.value);
-      const y = Number(b.value);
+      inputValues[0] = Number(selectA.value);
+      inputValues[1] = Number(selectB.value);
 
-      // find the row that matches the selected inputs
-      const result = truthTable.find(row => row.A === x && row.B === y);
-      const s = result.Sum;
-      const c = result.Carry;
+      const [a, b] = inputValues;
+      const index = a * 2 + b;
+      const { Sum, Carry } = truthTable[index];
 
-      document.getElementById('sum').textContent = s;
-      document.getElementById('carry').textContent = c;
-      document.getElementById('xorValue').textContent = s;
-      document.getElementById('andValue').textContent = c;
-      document.getElementById('message').textContent = `For A = ${x} and B = ${y}, SUM = ${s}, CARRY = ${c}.`;
+      document.getElementById('sum').textContent = Sum;
+      document.getElementById('carry').textContent = Carry;
+      document.getElementById('xorValue').textContent = Sum;
+      document.getElementById('andValue').textContent = Carry;
+      document.getElementById('message').textContent =
+        `For A = ${a} and B = ${b}, SUM = ${Sum}, CARRY = ${Carry}.`;
 
-      // highlight the matching row in the table
-      document.querySelectorAll('tbody tr').forEach(row => row.classList.remove('active'));
-      document.getElementById(`r${x}${y}`).classList.add('active');
+      rows.forEach(row => row.classList.remove('active'));
+      rows[index].classList.add('active');
     }
 
     function reset() {
-      a.value = '0';
-      b.value = '0';
+      selectA.value = '0';
+      selectB.value = '0';
       calculate();
     }
 
-    a.addEventListener('change', calculate);
-    b.addEventListener('change', calculate);
+    selectA.addEventListener('change', calculate);
+    selectB.addEventListener('change', calculate);
+    document.getElementById('resetBtn').addEventListener('click', reset);
 
     calculate();
   </script>
